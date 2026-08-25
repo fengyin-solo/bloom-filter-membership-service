@@ -70,10 +70,15 @@ func (s *Service) BatchDeleteFalsePositiveRecords(ids []string) (int, error) {
 	if len(ids) == 0 {
 		return 0, model.NewValidationError("ids", "ID 列表不能为空")
 	}
+	// 先校验全部 ID 是否存在，遇到任意不存在的 ID 立即返回错误，
+	// 避免已删除部分有效记录后才发现无效 ID，导致数据无法保持原样。
 	for _, id := range ids {
-		if err := s.store.DeleteFalsePositiveRecordsByIDs([]string{id}); err != nil {
+		if _, err := s.store.GetFalsePositiveRecord(id); err != nil {
 			return 0, err
 		}
+	}
+	if err := s.store.DeleteFalsePositiveRecordsByIDs(ids); err != nil {
+		return 0, err
 	}
 	return len(ids), nil
 }
