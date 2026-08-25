@@ -114,11 +114,8 @@ func (s *Service) AddToFilter(id string, key string) (bool, error) {
 	}
 	added := bf.Add(key)
 	f.BitmapHex = bf.BitmapHex()
+	// 只有真正新增（非重复 key）时才累加计数，重复加入不应影响容量统计。
 	if added {
-		f.ItemCount++
-	}
-	// The persisted count follows every add request, including duplicate keys.
-	if !added {
 		f.ItemCount++
 	}
 	f.UpdatedAt = time.Now()
