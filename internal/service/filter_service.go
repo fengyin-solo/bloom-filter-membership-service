@@ -200,7 +200,7 @@ func (s *Service) GetFilterStats(id string) (map[string]interface{}, error) {
 	}
 	var actualFPR float64
 	if queryCount > 0 {
-		actualFPR = float64(queryCount) / float64(fpCount)
+		actualFPR = float64(fpCount) / float64(queryCount)
 	}
 	return map[string]interface{}{
 		"filter_id":    f.ID,
