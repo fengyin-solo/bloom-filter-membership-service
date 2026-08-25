@@ -22,7 +22,7 @@ func (c *CapacityPlan) Validate() error {
 	if c.ExpectedItems <= 0 {
 		return NewValidationError("expected_items", "预期元素数必须大于 0")
 	}
-	if c.TargetFPR <= 0 || c.TargetFPR >= 1 {
+	if math.IsNaN(c.TargetFPR) || math.IsInf(c.TargetFPR, 0) || c.TargetFPR <= 0 || c.TargetFPR >= 1 {
 		return NewValidationError("target_fpr", "目标误判率必须在 (0,1) 之间")
 	}
 	return nil

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"math"
 	"sort"
 	"time"
 
@@ -67,7 +68,7 @@ func (s *Service) ComputePlan(expectedItems int64, targetFPR float64) (int64, in
 	if expectedItems <= 0 {
 		return 0, 0, model.NewValidationError("expected_items", "预期元素数必须大于 0")
 	}
-	if targetFPR <= 0 || targetFPR >= 1 {
+	if math.IsNaN(targetFPR) || math.IsInf(targetFPR, 0) || targetFPR <= 0 || targetFPR >= 1 {
 		return 0, 0, model.NewValidationError("target_fpr", "目标误判率必须在 (0,1) 之间")
 	}
 	bits, hashes := model.ComputeCapacityPlan(expectedItems, targetFPR)
